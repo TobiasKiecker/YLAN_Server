@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
+import org.springframework.util.FileCopyUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -12,7 +13,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.UUID;
 
-import static org.apache.commons.io.FileUtils.readFileToByteArray;
 
 @Component
 public class FileUploadDownloadHelper {
@@ -60,4 +60,23 @@ public class FileUploadDownloadHelper {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    /**
+     * Reads the contents of a file into a byte array.
+     * The target method (commons-io) handles opening the stream internally,
+     * whereas the candidate method (spring-core) requires manually opening a FileInputStream.
+     *
+     * @param file the file to read, must not be null
+     * @return the byte array of the file contents
+     * @throws IOException if the file cannot be read
+     */
+    private static byte[] readFileToByteArray(java.io.File file) throws java.io.IOException {
+        if (file == null) throw new NullPointerException("file must not be null");
+        try (java.io.InputStream is = new java.io.FileInputStream(file)) {
+            return FileCopyUtils.copyToByteArray(is);
+        }
+    }
+
+
+
 }
